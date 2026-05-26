@@ -1,0 +1,559 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+    <title>Lino.FC - Copa 2026 | Elencos com Fotos</title>
+    <style>
+        :root {
+            --verde: #009739;
+            --amarelo: #fedd00;
+            --azul: #012169;
+            --bg: #00BFFF;
+        }
+
+        body { font-family: 'Segoe UI', system-ui, -apple-system, sans-serif; background-color: var(--bg); margin: 0; overflow-x: hidden; font-size: 1.1rem; }
+
+        #splash-screen {
+            position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+            background: url('https://i.postimg.cc/5NQJ85c6/1778631446514.png') no-repeat center center;
+            background-size: contain;
+            background-color: #000;
+            display: flex; 
+            flex-direction: column; 
+            justify-content: flex-end;
+            align-items: flex-end;
+            z-index: 5000; 
+            transition: opacity 0.8s ease-in-out;
+            opacity: 1;
+            padding-bottom: 35px;
+            padding-right: 35px;
+            box-sizing: border-box;
+        }
+        
+        .btn-entrar { 
+            background: linear-gradient(135deg, var(--amarelo), #ffed4e);
+            color: var(--azul); 
+            border: none; 
+            padding: 18px 42px; 
+            font-size: 1.5rem; 
+            font-weight: 900; 
+            border-radius: 60px; 
+            cursor: pointer; 
+            box-shadow: 0 6px 0 #b39b00, 0 8px 20px rgba(0,0,0,0.3);
+            transition: 0.2s;
+            letter-spacing: 2px;
+            text-transform: uppercase;
+            white-space: nowrap;
+        }
+        
+        .btn-entrar:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 8px 0 #b39b00, 0 12px 25px rgba(0,0,0,0.3);
+        }
+        
+        .btn-entrar:active { 
+            transform: translateY(4px); 
+            box-shadow: 0 2px 0 #b39b00; 
+        }
+
+        @media (max-width: 768px) {
+            #splash-screen { padding-bottom: 25px; padding-right: 25px; }
+            .btn-entrar { padding: 14px 32px; font-size: 1.2rem; }
+        }
+        
+        @media (max-width: 480px) {
+            #splash-screen { padding-bottom: 20px; padding-right: 20px; }
+            .btn-entrar { padding: 10px 24px; font-size: 1rem; }
+        }
+
+        #dashboard { opacity: 0; transition: opacity 0.5s ease-in-out; }
+        
+        header { background: var(--verde); color: var(--amarelo); text-align: center; padding: 20px; font-weight: 900; font-size: 1.5rem; border-bottom: 5px solid var(--amarelo); }
+        
+        .countdown-container {
+            background: linear-gradient(135deg, var(--azul), var(--verde));
+            padding: 15px 20px;
+            text-align: center;
+            color: white;
+            border-bottom: 3px solid var(--amarelo);
+        }
+        .countdown-title { font-size: 1rem; font-weight: bold; letter-spacing: 2px; margin-bottom: 10px; display: flex; align-items: center; justify-content: center; gap: 10px; }
+        .countdown-timer { display: flex; justify-content: center; gap: 20px; flex-wrap: wrap; }
+        .countdown-box { background: rgba(0,0,0,0.3); backdrop-filter: blur(5px); padding: 10px 15px; border-radius: 12px; min-width: 80px; text-align: center; }
+        .countdown-number { font-size: 2rem; font-weight: bold; line-height: 1; font-family: monospace; }
+        .countdown-label { font-size: 0.7rem; text-transform: uppercase; letter-spacing: 1px; }
+        @media (max-width: 500px) { .countdown-box { min-width: 60px; padding: 8px 10px; } .countdown-number { font-size: 1.5rem; } }
+        
+        nav { display: flex; background: white; position: sticky; top: 0; z-index: 100; box-shadow: 0 2px 10px rgba(0,0,0,0.1); flex-wrap: wrap; justify-content: center; }
+        nav button { padding: 15px 12px; border: none; background: none; font-weight: bold; color: var(--verde); font-size: 0.85rem; cursor: pointer; transition: 0.3s; min-width: 70px; }
+        nav button.active { border-bottom: 4px solid var(--azul); color: var(--azul); background: rgba(1,33,105,0.05); }
+        @media (max-width: 600px) { nav button { font-size: 0.7rem; padding: 12px 8px; min-width: 60px; } }
+
+        .container { padding: 20px; max-width: 900px; margin: auto; }
+        .content-section { display: none; flex-direction: column; align-items: center; }
+
+        .sede-card { background: white; border-radius: 15px; padding: 20px; margin-bottom: 20px; width: 100%; border-left: 8px solid var(--azul); box-shadow: 0 4px 10px rgba(0,0,0,0.1); box-sizing: border-box; }
+        .sede-card h4 { margin: 0 0 15px; color: var(--azul); font-size: 1.4rem; border-bottom: 2px solid #eee; padding-bottom: 8px; }
+        .sede-card p { margin: 8px 0; font-size: 1rem; line-height: 1.5; color: #333; }
+        .cidade-destaque { font-weight: bold; color: var(--verde); font-size: 1.05rem; }
+
+        .art-tabs { display: flex; gap: 10px; margin-bottom: 20px; width: 100%; }
+        .art-tabs button { flex: 1; padding: 12px; border-radius: 10px; border: 2px solid var(--verde); background: white; font-size: 0.9rem; font-weight: bold; color: var(--verde); cursor: pointer; }
+        .art-tabs button.active { background: var(--verde); color: white; }
+        .tab-wrap { width: 100%; background: white; border-radius: 12px; overflow: hidden; box-shadow: 0 6px 15px rgba(0,0,0,0.1); }
+        table { width: 100%; border-collapse: collapse; }
+        th { background: var(--azul); color: white; padding: 15px; font-size: 1rem; text-align: left; }
+        td { padding: 15px; border-bottom: 1px solid #eee; font-size: 1rem; }
+
+        .grid-48 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 15px; width: 100%; }
+        .selecao-item { background: white; border: 1px solid #ddd; border-radius: 15px; padding: 15px 10px; text-align: center; cursor: pointer; transition: 0.3s; }
+        .selecao-item:hover { border-color: var(--verde); transform: scale(1.02); }
+        .flag { font-size: 3.2rem; display: block; margin-bottom: 8px; }
+        .nome-s { font-size: 0.9rem; font-weight: bold; color: var(--azul); }
+
+        .jogador-btn {
+            display: inline-block;
+            background: var(--verde);
+            color: white;
+            padding: 6px 15px;
+            margin: 4px;
+            border-radius: 25px;
+            font-size: 1rem;
+            font-weight: 500;
+            cursor: pointer;
+            transition: 0.2s;
+            border: none;
+        }
+        .jogador-btn:hover {
+            background: var(--azul);
+            transform: scale(1.03);
+        }
+        .nomes {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+            align-items: center;
+            margin: 10px 0;
+        }
+        .barrinha { background: var(--verde); color: white; padding: 10px 18px; border-radius: 8px; margin-top: 18px; font-weight: bold; font-size: 1rem; display: flex; align-items: center; gap: 10px; }
+
+        iframe { width: 100%; height: 500px; border-radius: 15px; }
+
+        .cards-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 20px; width: 100%; margin-bottom: 30px; }
+        .flip-card { background-color: transparent; width: 100%; height: 260px; perspective: 1000px; cursor: pointer; }
+        .flip-card-inner { position: relative; width: 100%; height: 100%; text-align: center; transition: transform 0.6s; transform-style: preserve-3d; border-radius: 15px; }
+        .flip-card.flipped .flip-card-inner { transform: rotateY(180deg); }
+        .flip-card-front, .flip-card-back { position: absolute; width: 100%; height: 100%; backface-visibility: hidden; border-radius: 15px; display: flex; flex-direction: column; justify-content: center; align-items: center; padding: 20px; box-sizing: border-box; }
+        .flip-card-front { 
+            background-size: cover;
+            background-position: center;
+            background-repeat: no-repeat;
+            color: white;
+            text-shadow: 1px 1px 3px black;
+            justify-content: flex-end;
+        }
+        .flip-card-front .pergunta-container { background: rgba(0,0,0,0.75); backdrop-filter: blur(8px); padding: 10px 18px; border-radius: 60px; width: 90%; text-align: center; border-left: 4px solid var(--amarelo); margin-bottom: 15px; }
+        .flip-card-front .pergunta-container p { margin: 0; font-weight: bold; font-size: 0.9rem; color: #fff; letter-spacing: 0.5px; }
+        .flip-card-back { background: white; color: var(--azul); transform: rotateY(180deg); font-size: 0.95rem; font-weight: bold; text-align: center; border: 2px solid var(--verde); box-shadow: 0 8px 20px rgba(0,0,0,0.2); line-height: 1.4; }
+        .flip-card-back strong { color: var(--verde); font-size: 1rem; }
+
+        .quiz-container { background: white; border-radius: 20px; padding: 20px; width: 100%; box-shadow: 0 10px 30px rgba(0,0,0,0.15); }
+        .quiz-header { text-align: center; margin-bottom: 15px; }
+        .quiz-stats { display: flex; justify-content: space-between; background: var(--bg); padding: 8px 15px; border-radius: 10px; margin-bottom: 15px; font-size: 0.9rem; }
+        .quiz-question { font-size: 1.1rem; font-weight: bold; color: var(--azul); margin-bottom: 15px; text-align: center; }
+        .quiz-options { display: flex; flex-direction: column; gap: 10px; }
+        .quiz-option { background: #f0f0f0; padding: 12px; border-radius: 10px; cursor: pointer; transition: 0.3s; border: 2px solid transparent; font-weight: 500; font-size: 0.9rem; }
+        .quiz-option:hover { background: var(--verde); color: white; transform: scale(1.02); }
+        .quiz-option.correct { background: #28a745; color: white; border-color: #1e7e34; }
+        .quiz-option.wrong { background: #dc3545; color: white; border-color: #bd2130; }
+        .quiz-option.disabled { pointer-events: none; opacity: 0.7; }
+        .quiz-next { background: var(--azul); color: white; border: none; padding: 12px; border-radius: 50px; font-size: 0.9rem; font-weight: bold; cursor: pointer; margin-top: 15px; width: 100%; transition: 0.3s; }
+        .quiz-next:hover { background: var(--verde); }
+        .quiz-result { text-align: center; padding: 15px; background: linear-gradient(135deg, gold, #ffd700); border-radius: 15px; margin-top: 15px; }
+        .reset-quiz { background: var(--verde); color: white; border: none; padding: 8px 16px; border-radius: 50px; cursor: pointer; margin-top: 10px; }
+        .section-title { color: var(--azul); width: 100%; text-align: center; margin-bottom: 15px; font-size: 1.3rem; }
+        .modal { display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.9); z-index: 6000; padding: 20px; box-sizing: border-box; }
+        .modal-content { background: white; max-width: 600px; margin: auto; border-radius: 20px; padding: 25px; position: relative; max-height: 90vh; overflow-y: auto; box-shadow: 0 0 40px rgba(0,0,0,0.6); }
+        .close { position: absolute; right: 20px; top: 15px; font-size: 2rem; cursor: pointer; color: #888; }
+        
+        .badge-pdf { display: inline-block; background: #ff4444; color: white; font-size: 0.65rem; padding: 2px 6px; border-radius: 20px; margin-left: 5px; }
+    </style>
+</head>
+<body>
+
+<div id="splash-screen">
+    <button class="btn-entrar" onclick="entrar()">⚽ CENTRAL DO TORCEDOR ⚽</button>
+</div>
+
+<div id="dashboard">
+    <header>🏆 Rumo ao Hexa 2026! 🇧🇷 | Elencos com Fotos Oficiais</header>
+
+    <div class="countdown-container">
+        <div class="countdown-title"><span>🏆</span> COPA DO MUNDO FIFA 2026 <span>🏆</span></div>
+        <div class="countdown-timer" id="countdown-timer">
+            <div class="countdown-box"><div class="countdown-number" id="dias">00</div><div class="countdown-label">DIAS</div></div>
+            <div class="countdown-box"><div class="countdown-number" id="horas">00</div><div class="countdown-label">HORAS</div></div>
+            <div class="countdown-box"><div class="countdown-number" id="minutos">00</div><div class="countdown-label">MINUTOS</div></div>
+            <div class="countdown-box"><div class="countdown-number" id="segundos">00</div><div class="countdown-label">SEGUNDOS</div></div>
+        </div>
+    </div>
+
+    <nav>
+        <button onclick="tab('t')" id="btn-t">📋 TABELA</button>
+        <button onclick="tab('j')" id="btn-j">⚽ JOGOS</button>
+        <button onclick="tab('e')" id="btn-e">👥 ELENCOS</button>
+        <button onclick="tab('s')" id="btn-s">🏟️ SEDES</button>
+        <button onclick="tab('a')" id="btn-a">🎯 ARTILHEIROS</button>
+        <button onclick="tab('c')" id="btn-c" class="active">🃏 CARDS/QUIZ</button>
+    </nav>
+
+    <div class="container">
+        <section id="tab-t" class="content-section">
+            <iframe src="https://widget.api-futebol.com.br/render/widget_baa7a1a536867fd1" style="border:4px solid var(--verde); border-radius:15px; width:100%; height:550px;"></iframe>
+        </section>
+        
+        <section id="tab-j" class="content-section">
+            <iframe src="https://widget.api-futebol.com.br/render/widget_fd6b0211aea84529" style="border:4px solid var(--verde); border-radius:15px; width:100%; height:550px;"></iframe>
+        </section>
+
+        <section id="tab-e" class="content-section">
+            <div id="grid-48" class="grid-48"></div>
+        </section>
+
+        <section id="tab-s" class="content-section">
+            <div class="sede-card"><h4>🇺🇸 ESTADOS UNIDOS (11 Sedes)</h4><p><span class="cidade-destaque">Nova York/NJ:</span> MetLife Stadium</p><p><span class="cidade-destaque">Dallas:</span> AT&T Stadium</p><p><span class="cidade-destaque">Kansas City:</span> Arrowhead Stadium</p><p><span class="cidade-destaque">Houston:</span> NRG Stadium</p><p><span class="cidade-destaque">Atlanta:</span> Mercedes-Benz Stadium</p><p><span class="cidade-destaque">Los Angeles:</span> SoFi Stadium</p><p><span class="cidade-destaque">Filadélfia:</span> Lincoln Financial Field</p><p><span class="cidade-destaque">Seattle:</span> Lumen Field</p><p><span class="cidade-destaque">S. Francisco:</span> Levi's Stadium</p><p><span class="cidade-destaque">Boston:</span> Gillette Stadium</p><p><span class="cidade-destaque">Miami:</span> Hard Rock Stadium</p></div>
+            <div class="sede-card" style="border-left-color: var(--verde);"><h4>🇲🇽 MÉXICO (3 Sedes)</h4><p><span class="cidade-destaque">Cidade do México:</span> Estádio Azteca</p><p><span class="cidade-destaque">Monterrey:</span> Estádio BBVA</p><p><span class="cidade-destaque">Guadalajara:</span> Estádio Akron</p></div>
+            <div class="sede-card" style="border-left-color: #ff0000;"><h4>🇨🇦 CANADÁ (2 Sedes)</h4><p><span class="cidade-destaque">Toronto:</span> BMO Field</p><p><span class="cidade-destaque">Vancouver:</span> BC Place</p></div>
+        </section>
+
+        <section id="tab-a" class="content-section">
+            <div class="art-tabs"><button id="bC" class="active" onclick="art('c')">🏆 Top 10 Histórico (Copas)</button><button id="bS" onclick="art('s')">🌍 Top 10 Seleções (Geral)</button></div>
+            <div class="tab-wrap">
+                <table style="width:100%">
+                    <thead>
+                        <tr><th>Pos</th><th>Jogador</th><th>Gols</th></tr>
+                    </thead>
+                    <tbody id="lista-art"></tbody>
+                </table>
+            </div>
+        </section>
+
+        <section id="tab-c" class="content-section" style="display: flex;">
+            <h3 class="section-title">🃏 CURIOSIDADES DA COPA (CLIQUE NO CARD)</h3>
+            <div class="cards-grid" id="cards-grid"></div>
+            <h3 class="section-title">🧠 QUIZ DA COPA DO MUNDO</h3>
+            <div class="quiz-container" id="quiz-container">
+                <div class="quiz-header"><p>Teste seus conhecimentos!</p></div>
+                <div class="quiz-stats"><span>📊 Pergunta <span id="current-q">1</span>/<span id="total-q">10</span></span><span>🏆 Pontuação: <span id="score">0</span></span></div>
+                <div id="quiz-area"></div>
+            </div>
+        </section>
+    </div>
+</div>
+
+<!-- Modal para exibir elenco da seleção -->
+<div id="m-elenco" class="modal">
+    <div class="modal-content">
+        <span class="close" onclick="fechar()">&times;</span>
+        <h2 id="m-titulo" style="color:var(--azul); margin:0; font-size:1.8rem;"></h2>
+        <div id="m-corpo"></div>
+    </div>
+</div>
+
+<script>
+    // ============================================================
+    // 🔥 LINK DO PDF DA COLÔMBIA (ALTA RESOLUÇÃO - QUALIDADE TOTAL)
+    // ============================================================
+    const LINK_PDF_COLOMBIA = "https://pdfhost.io/v/qDmGu3cU2L_1000317483";
+    
+    // ============================================================
+    // FUNÇÃO PARA ABRIR PDF EM NOVA ABA
+    // ============================================================
+    function abrirPDFColombia() {
+        window.open(LINK_PDF_COLOMBIA, '_blank');
+    }
+    
+    // ============================================================
+    // FOTOS DOS JOGADORES
+    // ============================================================
+    const fotosJogadores = {
+        "Alisson": "https://i.postimg.cc/054h7dQH/alisson.png",
+        "Ederson": "https://i.postimg.cc/KcfFgs3g/ederson.png",
+        "Weverton": "https://i.postimg.cc/0yyt3zbk/weverton.png",
+        "Marquinhos": "https://i.postimg.cc/zG19tCg9/marquinhos.png",
+        "Gabriel Magalhães": "https://i.postimg.cc/mkq5yRyn/gabriel-magalhaes.png",
+        "Bruno Guimarães": "https://i.postimg.cc/X7HKrQYJ/bruno-guimaraes.jpg",
+        "Lucas Paquetá": "https://i.postimg.cc/FRkWFw4J/paqueta.png",
+        "Vini Jr": "https://i.postimg.cc/nVk7j0hm/vini-jr.png",
+        "Neymar": "https://i.postimg.cc/CKMMtT8L/neymar.png",
+        "Raphinha": "https://i.postimg.cc/dQdHbM6p/raphinha.jpg",
+        "Martinelli": "https://i.postimg.cc/yYjJxdnf/gabriel-martineli.png",
+    };
+    
+    function getFotoJogador(nomeJogador) {
+        const url = fotosJogadores[nomeJogador];
+        if(url && url.trim() !== "") return url;
+        const iniciais = nomeJogador.split(' ').map(n => n[0]).join('').toUpperCase().substring(0, 2);
+        return `https://ui-avatars.com/api/?background=009739&color=fff&size=300&name=${iniciais}&bold=true&length=2`;
+    }
+    
+    function abrirFoto(nomeJogador) {
+        window.open(getFotoJogador(nomeJogador), '_blank');
+    }
+    
+    function gerarBotoesJogadores(listaNomes) {
+        return listaNomes.map(nome => `<button class="jogador-btn" onclick="abrirFoto('${nome.replace(/'/g, "\\'")}')">📸 ${nome}</button>`).join('');
+    }
+    
+    function gerarElencoCompleto(jogadores) {
+        return `
+            <span class="barrinha">🧤 GOLEIROS</span><div class="nomes">${gerarBotoesJogadores(jogadores.goleiros)}</div>
+            <span class="barrinha">🛡️ ZAGUEIROS</span><div class="nomes">${gerarBotoesJogadores(jogadores.zagueiros)}</div>
+            <span class="barrinha">🏃 LATERAIS</span><div class="nomes">${gerarBotoesJogadores(jogadores.laterais)}</div>
+            <span class="barrinha">⚙️ MEIO-CAMPOS</span><div class="nomes">${gerarBotoesJogadores(jogadores.meias)}</div>
+            <span class="barrinha">⚽ ATACANTES</span><div class="nomes">${gerarBotoesJogadores(jogadores.atacantes)}</div>
+            <span class="barrinha">👔 TÉCNICO</span><div class="nomes">${jogadores.tecnico}</div>
+        `;
+    }
+    
+    const todasSelecoes = [
+        {n:"Brasil", f:"🇧🇷"}, {n:"Argentina", f:"🇦🇷"}, {n:"França", f:"🇫🇷"}, {n:"Alemanha", f:"🇩🇪"},
+        {n:"Portugal", f:"🇵🇹"}, {n:"Espanha", f:"🇪🇸"}, {n:"Inglaterra", f:"🏴󠁧󠁢󠁥󠁮󠁧󠁿"}, {n:"Uruguai", f:"🇺🇾"},
+        {n:"México", f:"🇲🇽"}, {n:"EUA", f:"🇺🇸"}, {n:"Canadá", f:"🇨🇦"}, {n:"Itália", f:"🇮🇹"},
+        {n:"Holanda", f:"🇳🇱"}, {n:"Bélgica", f:"🇧🇪"}, {n:"Japão", f:"🇯🇵"}, {n:"Marrocos", f:"🇲🇦"},
+        {n:"Senegal", f:"🇸🇳"}, {n:"Croácia", f:"🇭🇷"}, {n:"Colômbia", f:"🇨🇴"}, {n:"Suíça", f:"🇨🇭"},
+        {n:"Coreia do Sul", f:"🇰🇷"}, {n:"Equador", f:"🇪🇨"}, {n:"Nigéria", f:"🇳🇬"}, {n:"Argélia", f:"🇩🇿"},
+        {n:"Arábia Saudita", f:"🇸🇦"}, {n:"Austrália", f:"🇦🇺"}, {n:"Turquia", f:"🇹🇷"}, {n:"Polônia", f:"🇵🇱"},
+        {n:"Chile", f:"🇨🇱"}, {n:"Peru", f:"🇵🇪"}, {n:"Paraguai", f:"🇵🇾"}, {n:"Gana", f:"🇬🇭"},
+        {n:"Egito", f:"🇪🇬"}, {n:"Camarões", f:"🇨🇲"}, {n:"Áustria", f:"🇦🇹"}, {n:"Suécia", f:"🇸🇪"},
+        {n:"Noruega", f:"🇳🇴"}, {n:"Dinamarca", f:"🇩🇰"}, {n:"Sérvia", f:"🇷🇸"}, {n:"Ucrânia", f:"🇺🇦"},
+        {n:"Escócia", f:"🏴󠁧󠁢󠁳󠁣󠁴󠁿"}, {n:"Hungria", f:"🇭🇺"}, {n:"Grécia", f:"🇬🇷"}, {n:"Panamá", f:"🇵🇦"},
+        {n:"Costa Rica", f:"🇨🇷"}, {n:"Jamaica", f:"🇯🇲"}, {n:"Haiti", f:"🇭🇹"}, {n:"Irã", f:"🇮🇷"}
+    ];
+    
+    const elencoBrasil = {
+        goleiros: ["Alisson", "Ederson", "Weverton"],
+        zagueiros: ["Marquinhos", "Gabriel Magalhães", "Éder Militão", "Bremer", "Lucas Beraldo", "Murilo"],
+        laterais: ["Danilo", "Yan Couto", "Guilherme Arana", "Wendell"],
+        meias: ["Casemiro", "Bruno Guimarães", "Lucas Paquetá", "João Gomes", "Douglas Luiz", "Andreas Pereira", "André"],
+        atacantes: ["Vini Jr", "Neymar", "Endrick", "Raphinha", "Savinho", "Martinelli", "Estêvão"],
+        tecnico: "Carlo Ancelotti 🇮🇹"
+    };
+    
+    const elencoArgentina = {
+        goleiros: ["E. Martínez", "Armani", "Benítez"],
+        zagueiros: ["Cuti Romero", "Otamendi", "Lisandro Martínez", "Pezzella", "Senesi", "Medina"],
+        laterais: ["Molina", "Montiel", "Acuña", "Tagliafico"],
+        meias: ["Enzo Fernández", "De Paul", "Mac Allister", "Paredes", "Palacios", "Lo Celso", "Almada"],
+        atacantes: ["Messi", "Lautaro Martínez", "Álvarez", "Di María", "Nico González", "Garnacho", "Correa"],
+        tecnico: "Lionel Scaloni"
+    };
+    
+    const elencoColombia = {
+        goleiros: ["David Ospina", "Camilo Vargas", "Álvaro Montero"],
+        zagueiros: ["Dávinson Sánchez", "Yerry Mina", "Jhon Lucumí", "Carlos Cuesta", "Willian Tesillo", "Jeison Murillo"],
+        laterais: ["Daniel Muñoz", "Santiago Arias", "Johan Mojica", "Deiver Machado"],
+        meias: ["James Rodríguez", "Juan Fernando Quintero", "Jefferson Lerma", "Mateus Uribe", "Jhon Arias", "Kevin Castaño", "Richard Ríos"],
+        atacantes: ["Luis Díaz", "Rafael Santos Borré", "Jhon Córdoba", "Luis Sinisterra", "Duván Zapata", "Yaser Asprilla"],
+        tecnico: "Néstor Lorenzo 🇦🇷"
+    };
+    
+    function getElencoPorSelecao(nome) {
+        if(nome === "Brasil") return gerarElencoCompleto(elencoBrasil);
+        if(nome === "Argentina") return gerarElencoCompleto(elencoArgentina);
+        if(nome === "Colômbia") return gerarElencoCompleto(elencoColombia);
+        return gerarElencoCompleto({
+            goleiros: ["Jogador 1", "Jogador 2", "Jogador 3"],
+            zagueiros: ["Jogador 4", "Jogador 5", "Jogador 6", "Jogador 7", "Jogador 8", "Jogador 9"],
+            laterais: ["Jogador 10", "Jogador 11", "Jogador 12", "Jogador 13"],
+            meias: ["Jogador 14", "Jogador 15", "Jogador 16", "Jogador 17", "Jogador 18", "Jogador 19", "Jogador 20"],
+            atacantes: ["Jogador 21", "Jogador 22", "Jogador 23", "Jogador 24", "Jogador 25", "Jogador 26"],
+            tecnico: `Técnico: ${nome}`
+        });
+    }
+    
+    function entrar() { 
+        document.getElementById('splash-screen').style.opacity = '0';
+        setTimeout(() => {
+            document.getElementById('splash-screen').style.display = 'none';
+            document.getElementById('dashboard').style.opacity = '1';
+            iniciarConteudo();
+        }, 800);
+    }
+    
+    let conteudoIniciado = false;
+    
+    function iniciarConteudo() {
+        if(conteudoIniciado) return;
+        conteudoIniciado = true;
+        art('c');
+        renderizarCards();
+        iniciarQuiz();
+        renderizarSelecoes();
+    }
+    
+    function renderizarSelecoes() {
+        const grid = document.getElementById('grid-48');
+        grid.innerHTML = '';
+        todasSelecoes.forEach(s => {
+            const div = document.createElement('div');
+            div.className = 'selecao-item';
+            
+            // 🔥 ESPECIAL PARA COLÔMBIA: ABRE PDF EM ALTA RESOLUÇÃO!
+            if(s.n === "Colômbia") {
+                div.innerHTML = `<span class="flag">${s.f}</span><span class="nome-s">${s.n}</span><span class="badge-pdf">📄 PDF</span>`;
+                div.onclick = () => {
+                    abrirPDFColombia();
+                };
+            } else {
+                div.innerHTML = `<span class="flag">${s.f}</span><span class="nome-s">${s.n}</span>`;
+                div.onclick = () => abrirElenco(s.n, s.f);
+            }
+            
+            grid.appendChild(div);
+        });
+    }
+    
+    function abrirElenco(nome, bandeira) {
+        document.getElementById('m-titulo').innerHTML = `${bandeira} ${nome} - 26 JOGADORES (Clique no 📸 para ver a foto)`;
+        document.getElementById('m-corpo').innerHTML = getElencoPorSelecao(nome);
+        document.getElementById('m-elenco').style.display = 'block';
+    }
+    
+    function fechar() { document.getElementById('m-elenco').style.display = 'none'; }
+    
+    function tab(id) {
+        document.querySelectorAll('.content-section').forEach(s => s.style.display = 'none');
+        document.querySelectorAll('nav button').forEach(b => b.classList.remove('active'));
+        document.getElementById('tab-'+id).style.display = 'flex';
+        document.getElementById('btn-'+id).classList.add('active');
+    }
+    
+    function atualizarContador() {
+        const copa2026 = new Date(2026, 5, 11, 0, 0, 0);
+        const agora = new Date();
+        const diff = copa2026 - agora;
+        if(diff <= 0) {
+            document.getElementById('countdown-timer').innerHTML = `<div class="countdown-box" style="background: var(--amarelo); color: var(--azul);"><div class="countdown-number">🏆</div><div class="countdown-label">COPA COMEÇOU!</div></div>`;
+            return;
+        }
+        document.getElementById('dias').innerHTML = Math.floor(diff / (1000 * 60 * 60 * 24)).toString().padStart(2, '0');
+        document.getElementById('horas').innerHTML = Math.floor((diff % (86400000)) / 3600000).toString().padStart(2, '0');
+        document.getElementById('minutos').innerHTML = Math.floor((diff % 3600000) / 60000).toString().padStart(2, '0');
+        document.getElementById('segundos').innerHTML = Math.floor((diff % 60000) / 1000).toString().padStart(2, '0');
+    }
+    
+    setInterval(atualizarContador, 1000);
+    atualizarContador();
+    
+    let cardsRenderizados = false;
+    const cardsData = [
+        { pergunta: "Quantas Copas o Brasil tem?", resposta: "5 títulos (1958,1962,1970,1994,2002)" },
+        { pergunta: "País que mais sediou Copas?", resposta: "México (1970,1986,2026)" },
+        { pergunta: "Jogador mais novo a marcar em final de Copa?", resposta: "Pelé (17 anos, 1958)" },
+        { pergunta: "Único time que jogou todas as Copas?", resposta: "Brasil" },
+        { pergunta: "Recorde de gols em uma única edição?", resposta: "Just Fontaine (13 gols, 1958)" },
+        { pergunta: "Maior artilheiro da história das Copas?", resposta: "Miroslav Klose (16 gols)" }
+    ];
+    
+    function renderizarCards() {
+        const grid = document.getElementById('cards-grid');
+        if(cardsRenderizados) return;
+        grid.innerHTML = '';
+        cardsData.forEach((card, idx) => {
+            const flipCard = document.createElement('div');
+            flipCard.className = 'flip-card';
+            flipCard.onclick = () => flipCard.classList.toggle('flipped');
+            flipCard.innerHTML = `<div class="flip-card-inner"><div class="flip-card-front" style="background: linear-gradient(0deg, rgba(0,0,0,0.6), rgba(0,0,0,0.5)), url('https://i.postimg.cc/zB8w9Ntk/1779277041806.png'); background-size: cover; background-position: center;"><div class="pergunta-container"><p>❓ ${card.pergunta}</p></div></div><div class="flip-card-back"><strong>💡 RESPOSTA:</strong><br><br>${card.resposta}</div></div>`;
+            grid.appendChild(flipCard);
+        });
+        cardsRenderizados = true;
+    }
+    
+    const perguntasQuiz = [
+        { pergunta: "Quem foi o campeão da Copa do Mundo de 2002?", opcoes: ["Alemanha", "Brasil", "França", "Itália"], correta: 1 },
+        { pergunta: "Qual país ganhou a primeira Copa do Mundo em 1930?", opcoes: ["Brasil", "Uruguai", "Argentina", "Itália"], correta: 1 },
+        { pergunta: "Qual jogador tem mais gols em Copas do Mundo?", opcoes: ["Ronaldo", "Messi", "Miroslav Klose", "Pelé"], correta: 2 },
+        { pergunta: "Em que ano a Copa do Mundo foi realizada no Brasil?", opcoes: ["2010", "2014", "2018", "2022"], correta: 1 },
+        { pergunta: "Qual seleção é conhecida como 'La Furia Roja'?", opcoes: ["Argentina", "Espanha", "Holanda", "Portugal"], correta: 1 },
+        { pergunta: "Qual foi o placar da final da Copa de 2014?", opcoes: ["1x0 Alemanha", "2x1 Alemanha", "3x0 Alemanha", "1x1 (penaltis)"], correta: 0 },
+        { pergunta: "Quem é o maior artilheiro da história da Seleção Brasileira?", opcoes: ["Pelé", "Neymar", "Ronaldo", "Romário"], correta: 1 },
+        { pergunta: "Qual país sediará a Copa de 2026 junto com EUA e Canadá?", opcoes: ["México", "Brasil", "Argentina", "Japão"], correta: 0 },
+        { pergunta: "Qual jogador fez o gol 'de mão' na Copa de 1986?", opcoes: ["Maradona", "Pelé", "Zidane", "Ronaldo"], correta: 0 },
+        { pergunta: "Quantos times participam da Copa do Mundo 2026?", opcoes: ["32", "48", "40", "36"], correta: 1 }
+    ];
+    
+    let quizAtual = 0, pontuacao = 0, respondido = false, totalPerguntas = perguntasQuiz.length;
+    
+    function iniciarQuiz() {
+        quizAtual = 0; pontuacao = 0; respondido = false;
+        document.getElementById('score').innerHTML = '0';
+        document.getElementById('current-q').innerHTML = '1';
+        document.getElementById('total-q').innerHTML = totalPerguntas;
+        carregarPergunta();
+    }
+    
+    function carregarPergunta() {
+        const quizArea = document.getElementById('quiz-area');
+        const pergunta = perguntasQuiz[quizAtual];
+        let optionsHtml = '';
+        pergunta.opcoes.forEach((opcao, idx) => { optionsHtml += `<div class="quiz-option" onclick="responder(${idx})">${opcao}</div>`; });
+        quizArea.innerHTML = `<div class="quiz-question">${pergunta.pergunta}</div><div class="quiz-options" id="quiz-options">${optionsHtml}</div><button class="quiz-next" id="next-btn" onclick="proximaPergunta()" style="display: none;">PRÓXIMA ➡️</button>`;
+        respondido = false;
+    }
+    
+    function responder(idx) {
+        if(respondido) return;
+        respondido = true;
+        const pergunta = perguntasQuiz[quizAtual];
+        const options = document.querySelectorAll('.quiz-option');
+        if(idx === pergunta.correta) { options[idx].classList.add('correct'); pontuacao++; document.getElementById('score').innerHTML = pontuacao; } 
+        else { options[idx].classList.add('wrong'); options[pergunta.correta].classList.add('correct'); }
+        options.forEach(opt => opt.classList.add('disabled'));
+        document.getElementById('next-btn').style.display = 'block';
+    }
+    
+    function proximaPergunta() {
+        quizAtual++;
+        if(quizAtual < totalPerguntas) { document.getElementById('current-q').innerHTML = quizAtual+1; carregarPergunta(); } 
+        else { finalizarQuiz(); }
+    }
+    
+    function finalizarQuiz() {
+        const quizArea = document.getElementById('quiz-area');
+        const mensagem = pontuacao === totalPerguntas ? "🏆 PERFEITO! VOCÊ É UM CRACK! 🏆" : pontuacao >= 7 ? "🎉 MUITO BEM! QUASE HEXA! 🎉" : pontuacao >= 5 ? "👍 BOM! PODE MELHORAR AINDA" : "📚 ESTUDE MAIS SOBRE A COPA!";
+        quizArea.innerHTML = `<div class="quiz-result"><div style="font-size:2.5rem;">${pontuacao === totalPerguntas ? "🏆" : "⚽"}</div><h3>VOCÊ ACERTOU ${pontuacao} DE ${totalPerguntas}</h3><p>${mensagem}</p><button class="reset-quiz" onclick="iniciarQuiz()">🔄 JOGAR NOVAMENTE</button></div>`;
+    }
+    
+    const dC = [
+        {p:1, n:"🇩🇪 Miroslav Klose", g:16}, {p:2, n:"🇧🇷 Ronaldo", g:15}, 
+        {p:3, n:"🇩🇪 Gerd Müller", g:14}, {p:4, n:"🇦🇷 Messi", g:13}, 
+        {p:5, n:"🇫🇷 Just Fontaine", g:13}, {p:6, n:"🇧🇷 Pelé", g:12}, 
+        {p:7, n:"🇫🇷 Kylian Mbappé", g:12}, {p:8, n:"🇭🇺 Sándor Kocsis", g:11}, 
+        {p:9, n:"🇩🇪 Jürgen Klinsmann", g:11}, {p:10, n:"🇩🇪 Helmut Rahn", g:10}
+    ];
+    
+    const dS = [
+        {p:1, n:"🇵🇹 Cristiano Ronaldo", g:130}, {p:2, n:"🇮🇷 Ali Daei", g:108}, 
+        {p:3, n:"🇦🇷 Lionel Messi", g:106}, {p:4, n:"🇮🇳 Sunil Chhetri", g:94}, 
+        {p:5, n:"🇲🇾 Mokhtar Dahari", g:89}, {p:6, n:"🇧🇪 Romelu Lukaku", g:85}, 
+        {p:7, n:"🇭🇺 Ferenc Puskás", g:84}, {p:8, n:"🇵🇱 Robert Lewandowski", g:82}, 
+        {p:9, n:"🇦🇪 Ali Mabkhout", g:81}, {p:10, n:"🇧🇷 Neymar", g:79}
+    ];
+    
+    function art(t) {
+        const corpo = document.getElementById('lista-art');
+        corpo.innerHTML = "";
+        const lista = (t === 'c') ? dC : dS;
+        document.getElementById('bC').className = (t==='c') ? 'active' : '';
+        document.getElementById('bS').className = (t==='s') ? 'active' : '';
+        lista.forEach(i => { 
+            corpo.innerHTML += `<tr><td style="text-align:center">${i.p}º</td><td>${i.n}</td><td style="text-align:center"><b>${i.g}</b></td>`; 
+        });
+    }
+    
+    window.onload = () => { renderizarSelecoes(); };
+</script>
+</body>
+</html>
